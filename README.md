@@ -72,6 +72,14 @@ Release signing is optional. Provide your own keystore via the standard Android 
 ./gradlew test
 ```
 
+## Icons
+
+The **Cyzer Suite Icons** source SVGs for this app live in
+[`assets/cyzer-suite-icons/`](assets/cyzer-suite-icons/):
+
+* `cyzer-gen-dark.svg` — dark variant used by the launcher icons
+* `cyzer-gen-transparent.svg` — transparent-background variant
+
 ## Maintainer
 
 Developed and maintained by **Cyzer**.
