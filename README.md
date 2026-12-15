@@ -64,7 +64,8 @@ cd CyzerGen-FOSS
 ./gradlew assembleRelease    # release build
 ```
 
-Release signing is optional. Provide your own keystore via the standard Android signing setup if you want a signed release APK.
+Release builds are signed with the Cyzer suite key. See
+[`RELEASE.md`](RELEASE.md) for the maintainer procedure.
 
 ## Testing
 
@@ -79,6 +80,33 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 * `cyzer-gen-dark.svg` — dark variant used by the launcher icons
 * `cyzer-gen-transparent.svg` — transparent-background variant
+
+## Download
+
+The latest signed APK is published on GitHub Releases:
+
+* [Cyzer Gen v1.0.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
+* Asset: `CyzerGen-v1.0.0.apk`
+
+Cyzer Gen requires Android 7.0 or newer (`minSdk 24`). If you previously
+installed a debug build, uninstall it before installing the release APK;
+debug and release builds use different signing keys.
+
+## Verifying the APK
+
+Each release includes `SHA256SUMS.txt` and is signed with the Cyzer suite
+release key. Its certificate fingerprint is:
+
+`57:AD:4C:6E:22:75:2E:D4:99:CF:37:D5:AD:FF:8F:06:6F:90:08:68:AE:EE:FF:94:3B:A2:34:87:5F:B2:0A:5C`
+
+Verify a download:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+apksigner verify --print-certs CyzerGen-v1.0.0.apk
+```
+
+The certificate digest printed by `apksigner` must match the fingerprint above.
 
 ## Maintainer
 
