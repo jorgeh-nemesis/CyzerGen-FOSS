@@ -1,12 +1,12 @@
 package com.cyzer.cyzergen.ui.components
 
+import com.cyzer.cyzergen.ui.theme.JetBrainsMonoFontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -30,14 +30,14 @@ fun CyzerGenWordmark(
         Text(
             text = "Cyzer",
             color = CyzerColors.TextPrimary,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = fontSize
         )
         Text(
             text = "Gen",
             color = CyzerColors.Accent,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = fontSize
         )

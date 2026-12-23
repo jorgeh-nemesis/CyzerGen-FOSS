@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,8 +70,8 @@ fun SecuritySettingsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(stringResource(R.string.lbl_security_policies), style = MaterialTheme.typography.bodyMedium, color = neonGreen, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                    Text(stringResource(R.string.lbl_security_subtext), style = MaterialTheme.typography.labelSmall, color = CyzerColors.TextMuted, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.lbl_security_policies), style = MaterialTheme.typography.bodyMedium, color = neonGreen, fontWeight = FontWeight.Bold, fontFamily = InterFontFamily)
+                    Text(stringResource(R.string.lbl_security_subtext), style = MaterialTheme.typography.labelSmall, color = CyzerColors.TextMuted, fontFamily = InterFontFamily)
                 }
                 Switch(
                     checked = lockEnabled,
@@ -86,7 +86,7 @@ fun SecuritySettingsCard(
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.height(32.dp)
                 ) {
-                    Text(stringResource(R.string.btn_change_pin), color = neonGreen, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.btn_change_pin), color = neonGreen, fontSize = 12.sp, fontFamily = InterFontFamily)
                 }
 
                 Row(
@@ -101,8 +101,8 @@ fun SecuritySettingsCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.lbl_biometric_unlock), style = MaterialTheme.typography.bodyMedium, color = neonGreen, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                        Text(stringResource(R.string.lbl_biometric_subtext), style = MaterialTheme.typography.labelSmall, color = CyzerColors.TextMuted, fontFamily = FontFamily.Monospace)
+                        Text(stringResource(R.string.lbl_biometric_unlock), style = MaterialTheme.typography.bodyMedium, color = neonGreen, fontWeight = FontWeight.Bold, fontFamily = InterFontFamily)
+                        Text(stringResource(R.string.lbl_biometric_subtext), style = MaterialTheme.typography.labelSmall, color = CyzerColors.TextMuted, fontFamily = InterFontFamily)
                     }
                     Switch(
                         checked = biometricEnabled,

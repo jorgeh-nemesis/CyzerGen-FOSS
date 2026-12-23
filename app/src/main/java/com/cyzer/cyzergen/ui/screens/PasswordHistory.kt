@@ -1,5 +1,7 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
+import com.cyzer.cyzergen.ui.theme.JetBrainsMonoFontFamily
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,13 +44,13 @@ fun PasswordHistory(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.lbl_recent), color = CyzerColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.lbl_recent), color = CyzerColors.TextMuted, fontSize = 11.sp, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold)
             TextButton(
                 onClick = onClear,
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.height(32.dp)
             ) {
-                Text(stringResource(R.string.btn_clear_history), color = neonGreen, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.btn_clear_history), color = neonGreen, fontSize = 12.sp, fontFamily = InterFontFamily)
             }
         }
         history.drop(1).forEach { past ->
@@ -61,7 +62,7 @@ fun PasswordHistory(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(past, color = CyzerColors.TextSecondary, fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(past, color = CyzerColors.TextSecondary, fontFamily = JetBrainsMonoFontFamily, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Icon(
                     imageVector = Icons.Default.ContentCopy,
                     contentDescription = stringResource(R.string.copy_password),

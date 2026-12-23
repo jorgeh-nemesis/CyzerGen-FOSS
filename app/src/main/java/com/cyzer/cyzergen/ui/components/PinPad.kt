@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.components
 
+import com.cyzer.cyzergen.ui.theme.JetBrainsMonoFontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +23,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
@@ -119,7 +119,7 @@ private fun RowScope.TextKey(label: String, enabled: Boolean, onClick: () -> Uni
             text = label,
             color = CyzerColors.TextPrimary,
             fontSize = 24.sp,
-            fontFamily = FontFamily.Monospace
+            fontFamily = JetBrainsMonoFontFamily
         )
     }
 }

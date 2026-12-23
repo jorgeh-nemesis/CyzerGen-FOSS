@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -16,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +45,7 @@ fun MainScreen(preferencesManager: PreferencesManager) {
                     Text(
                         text = "CyzerGen",
                         color = neonGreen,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp
                     )
@@ -98,7 +98,7 @@ fun MainScreen(preferencesManager: PreferencesManager) {
                         text = {
                             Text(
                                 title,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = InterFontFamily,
                                 fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
                             )
                         },

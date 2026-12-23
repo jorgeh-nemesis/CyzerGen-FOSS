@@ -1,5 +1,7 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
+import com.cyzer.cyzergen.ui.theme.JetBrainsMonoFontFamily
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +70,7 @@ fun GeneratorOptions(
                 color = CyzerColors.TextMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
+                fontFamily = InterFontFamily
             )
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -87,7 +88,7 @@ fun GeneratorOptions(
                         label = {
                             Text(
                                 stringResource(labelRes),
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = InterFontFamily,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -128,7 +129,7 @@ fun GeneratorOptions(
                     Text(
                         label,
                         color = if (selected) Color.Black else CyzerColors.TextPrimary,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -154,7 +155,7 @@ fun GeneratorOptions(
                         color = CyzerColors.TextMuted,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = InterFontFamily
                     )
                     Column(
                         modifier = Modifier.selectableGroup(),
@@ -190,14 +191,14 @@ fun GeneratorOptions(
                                 color = CyzerColors.TextMuted,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = InterFontFamily
                             )
                             Text(
                                 state.passwordLength.toString(),
                                 color = CyzerColors.Accent,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = JetBrainsMonoFontFamily
                             )
                         }
                         Slider(
@@ -226,14 +227,14 @@ fun GeneratorOptions(
                                 color = CyzerColors.TextMuted,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = InterFontFamily
                             )
                             Text(
                                 state.wordCount.toString(),
                                 color = CyzerColors.Accent,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = JetBrainsMonoFontFamily
                             )
                         }
                         Slider(
@@ -269,7 +270,7 @@ fun GeneratorOptions(
                             stringResource(R.string.chk_capitalize),
                             color = CyzerColors.TextPrimary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = InterFontFamily
                         )
                     }
                 }
@@ -300,7 +301,7 @@ fun GeneratorOptions(
                                 stringResource(R.string.chk_exclude_similar),
                                 color = CyzerColors.TextPrimary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = InterFontFamily
                             )
                         }
                     }
@@ -330,7 +331,7 @@ private fun AdvancedSection(
                 color = CyzerColors.TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
+                fontFamily = InterFontFamily
             )
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -368,7 +369,7 @@ private fun CharacterChip(text: String, isSelected: Boolean, modifier: Modifier 
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp,
             modifier = Modifier.padding(start = 12.dp),
-            fontFamily = FontFamily.Monospace
+            fontFamily = InterFontFamily
         )
     }
 }
