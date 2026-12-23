@@ -29,7 +29,7 @@ import com.cyzer.cyzergen.data.BiometricKeyManager
 import com.cyzer.cyzergen.data.PreferencesManager
 import com.cyzer.cyzergen.ui.LocalHostActivity
 import com.cyzer.cyzergen.ui.components.isBiometricCancellation
-import com.cyzer.cyzergen.ui.components.promptBiometricEnrollment
+import com.cyzer.cyzergen.ui.components.enrollBiometric
 import com.cyzer.cyzergen.ui.theme.CyzerGreen
 import com.cyzer.cyzergen.util.SecureClipboard
 import kotlinx.coroutines.launch
@@ -113,14 +113,14 @@ fun GeneratorScreen(
                                 snackbarHostState.showSnackbar(biometricUnavailableMessage)
                             }
                         } else {
-                            promptBiometricEnrollment(
+                            enrollBiometric(
                                 activity = act,
+                                keyManager = keyManager,
                                 title = biometricTitle,
                                 subtitle = biometricSubtitle,
                                 negativeButton = biometricCancel,
                                 onSuccess = {
                                     coroutineScope.launch {
-                                        runCatching { keyManager.getOrCreateKey() }
                                         preferencesManager.setBiometricEnabled(true)
                                         snackbarHostState.showSnackbar(biometricEnabledMessage)
                                     }

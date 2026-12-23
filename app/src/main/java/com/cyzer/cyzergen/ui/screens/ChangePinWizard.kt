@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +38,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,7 +55,7 @@ import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.theme.CyzerColors
 import kotlinx.coroutines.launch
 
-enum class ChangePinStep { VERIFY_CURRENT, CREATE_NEW, CONFIRM_NEW, ENROLL_BIOMETRIC, REMOVE_BIOMETRIC }
+enum class ChangePinStep { VERIFY_CURRENT, CREATE_NEW, CONFIRM_NEW }
 
 @Composable
 fun ChangePinWizard(
@@ -83,15 +83,13 @@ fun ChangePinWizard(
     val wizardBiometricError = stringResource(R.string.wizard_biometric_error)
 
     val authManager = preferencesManager.authManager
-    val failedAttempts by authManager.failedAttempts.collectAsState()
-    val isVerificationLockedOut = failedAttempts >= AuthManager.MAX_FAILED_ATTEMPTS
+    val lockoutRemaining by rememberLockoutRemaining(authManager)
+    val isVerificationLockedOut = lockoutRemaining > 0L
 
     val displayInput = when (currentStep) {
         ChangePinStep.VERIFY_CURRENT -> currentPinInput
         ChangePinStep.CREATE_NEW -> newPinInput
         ChangePinStep.CONFIRM_NEW -> confirmedPinInput
-        ChangePinStep.ENROLL_BIOMETRIC -> ""
-        ChangePinStep.REMOVE_BIOMETRIC -> ""
     }
 
     fun updateInput(newValue: String) {
@@ -99,14 +97,17 @@ fun ChangePinWizard(
             ChangePinStep.VERIFY_CURRENT -> currentPinInput = newValue
             ChangePinStep.CREATE_NEW -> newPinInput = newValue
             ChangePinStep.CONFIRM_NEW -> confirmedPinInput = newValue
-            ChangePinStep.ENROLL_BIOMETRIC -> Unit
-            ChangePinStep.REMOVE_BIOMETRIC -> Unit
         }
         errorMessage = null
     }
 
     val verificationBlocked = currentStep == ChangePinStep.VERIFY_CURRENT && isVerificationLockedOut
     val keypadEnabled = !isVerifying && !verificationBlocked
+    val lockoutMessage = if (verificationBlocked) {
+        stringResource(R.string.lock_too_many_attempts, formatLockoutRemaining(lockoutRemaining))
+    } else {
+        null
+    }
 
     Dialog(
         onDismissRequest = onCancel,
@@ -146,12 +147,10 @@ fun ChangePinWizard(
                             ChangePinStep.VERIFY_CURRENT -> stringResource(R.string.wizard_verify_current)
                             ChangePinStep.CREATE_NEW -> stringResource(R.string.wizard_step_create)
                             ChangePinStep.CONFIRM_NEW -> stringResource(R.string.wizard_step_confirm)
-                            ChangePinStep.ENROLL_BIOMETRIC -> stringResource(R.string.wizard_step_enroll_biometric)
-                            ChangePinStep.REMOVE_BIOMETRIC -> stringResource(R.string.wizard_step_remove_biometric)
                         },
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         letterSpacing = 2.sp,
                         color = CyzerColors.TextSecondary,
                         textAlign = TextAlign.Center
@@ -171,15 +170,15 @@ fun ChangePinWizard(
                         text = stringResource(R.string.wizard_metrics_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = InterFontFamily
                     )
-                    errorMessage?.let { error ->
+                    (lockoutMessage ?: errorMessage)?.let { error ->
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = error,
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = InterFontFamily,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                         )
@@ -208,7 +207,7 @@ fun ChangePinWizard(
                         ) {
                             Text(
                                 stringResource(R.string.btn_abort),
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = InterFontFamily,
                                 fontSize = 13.sp,
                                 letterSpacing = 0.sp,
                                 maxLines = 1,
@@ -263,45 +262,6 @@ fun ChangePinWizard(
                                                 currentStep = ChangePinStep.CREATE_NEW
                                             }
                                         }
-                                        ChangePinStep.ENROLL_BIOMETRIC -> {
-                                            // Enroll biometric
-                                            val context = appContext
-                                            coroutineScope.launch {
-                                                val keyManager = BiometricKeyManager(context)
-                                                if (keyManager.isKeyAvailable()) {
-                                                    // Already enrolled
-                                                    errorMessage = wizardBiometricSuccess
-                                                    currentStep = ChangePinStep.CONFIRM_NEW
-                                                } else {
-                                                    // Start enrollment
-                                                    val alias = keyManager.getOrCreateKey()
-                                                    if (alias != null) {
-                                                        preferencesManager.setBiometricEnabled(true)
-                                                        errorMessage = wizardBiometricSuccess
-                                                        currentStep = ChangePinStep.CONFIRM_NEW
-                                                    } else {
-                                                        errorMessage = wizardBiometricError
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        ChangePinStep.REMOVE_BIOMETRIC -> {
-                                            // Remove biometric
-                                            val context = appContext
-                                            coroutineScope.launch {
-                                                val keyManager = BiometricKeyManager(context)
-                                                if (keyManager.isKeyAvailable()) {
-                                                    keyManager.deleteKey()
-                                                    preferencesManager.setBiometricEnabled(false)
-                                                    errorMessage = wizardBiometricSuccess
-                                                    currentStep = ChangePinStep.CONFIRM_NEW
-                                                } else {
-                                                    preferencesManager.setBiometricEnabled(false)
-                                                    errorMessage = wizardBiometricSuccess
-                                                    currentStep = ChangePinStep.CONFIRM_NEW
-                                                }
-                                            }
-                                        }
                                     }
                                 }
                             },
@@ -311,13 +271,11 @@ fun ChangePinWizard(
                                 ChangePinStep.VERIFY_CURRENT -> currentPinInput.length >= 4
                                 ChangePinStep.CREATE_NEW -> newPinInput.length >= 4
                                 ChangePinStep.CONFIRM_NEW -> confirmedPinInput.length >= 4
-                                ChangePinStep.ENROLL_BIOMETRIC -> true
-                                ChangePinStep.REMOVE_BIOMETRIC -> true
                             }
                         ) {
                             Text(
                                 stringResource(R.string.btn_continue),
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = InterFontFamily,
                                 fontSize = 13.sp,
                                 letterSpacing = 0.sp,
                                 maxLines = 1,

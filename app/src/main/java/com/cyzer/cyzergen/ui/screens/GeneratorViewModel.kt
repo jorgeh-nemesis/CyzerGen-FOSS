@@ -81,13 +81,15 @@ class GeneratorViewModel : ViewModel() {
     private fun applyPreset(preset: Preset) {
         _uiState.update { current ->
             when (preset) {
+                // Length over forced complexity, as the NIST tab explains: a long random string of
+                // letters and digits, with no required symbols.
                 Preset.NIST_STRONG -> current.copy(
                     isPassphraseMode = false,
-                    passwordLength = 20,
+                    passwordLength = 24,
                     lowerCaseEnabled = true,
                     upperCaseEnabled = true,
                     digitsEnabled = true,
-                    symbolsEnabled = true,
+                    symbolsEnabled = false,
                     excludeSimilar = false,
                     useUrlSafeSymbols = false
                 )
@@ -149,6 +151,16 @@ class GeneratorViewModel : ViewModel() {
             }
             state.copy(previewEntropy = preview)
         }
+    }
+
+    /**
+     * Drops everything sensitive held in memory (the current secret and the recent list) and
+     * starts a fresh one. Called when the app locks so nothing generated earlier is visible
+     * after the next unlock.
+     */
+    fun resetSession() {
+        _uiState.update { it.copy(generatedPassword = "", history = emptyList()) }
+        generate()
     }
 
     private fun clearHistory() {

@@ -24,12 +24,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.cyzer.cyzergen.R
+import com.cyzer.cyzergen.data.BiometricKeyManager
 import com.cyzer.cyzergen.ui.LocalHostActivity
 
 private const val TAG = "BiometricUnlock"
 
 /**
- * A button that triggers biometric authentication using the Android Biometric API.
+ * A button that triggers Keystore-bound biometric authentication.
+ *
+ * [onBiometricSuccess] fires only after the system prompt authenticated the user with a
+ * CryptoObject from [keyManager] and the authenticated cipher completed an operation, i.e. the
+ * Keystore itself confirmed the authentication.
  *
  * The hosting activity comes from [LocalHostActivity] rather than [androidx.compose.ui.platform.LocalContext]
  * because the app wraps the context in a locale-aware [android.content.ContextWrapper] and renders
@@ -37,6 +42,7 @@ private const val TAG = "BiometricUnlock"
  */
 @Composable
 fun BiometricUnlockButton(
+    keyManager: BiometricKeyManager,
     onBiometricSuccess: () -> Unit,
     onBiometricFailure: () -> Unit,
     enabled: Boolean = true,
@@ -70,6 +76,7 @@ fun BiometricUnlockButton(
                     }
                     showBiometricPrompt(
                         activity = host,
+                        keyManager = keyManager,
                         title = title,
                         subtitle = subtitle,
                         negativeButton = negative,
@@ -93,8 +100,11 @@ fun BiometricUnlockButton(
     }
 }
 
-/** Biometric classes accepted by both the capability check and the prompt. */
-private val BIOMETRIC_AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK
+/** Only strong biometrics can unlock a Keystore key, so the capability check and prompt agree. */
+private val BIOMETRIC_AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_STRONG
+
+/** Error code reported when the Keystore key is missing, invalidated or rejects the cipher. */
+const val BIOMETRIC_ERROR_KEY_UNAVAILABLE = -1000
 
 /** Returns the [BiometricManager] availability status for this device. */
 fun biometricStatus(context: android.content.Context): Int =
@@ -107,23 +117,16 @@ fun isBiometricCancellation(errorCode: Int): Boolean =
         errorCode == BiometricPrompt.ERROR_CANCELED
 
 /**
- * Shows the system biometric prompt. [onSuccess] fires only after the user has actually
- * authenticated with their fingerprint or face.
+ * Creates a fresh authentication-bound Keystore key and verifies it with a real biometric scan.
+ * [onSuccess] fires only after the Keystore accepted the authenticated cipher; on any failure
+ * the key is deleted again so a half-enrolled key can never unlock the app.
  *
  * [onError] receives the raw prompt error code; use [isBiometricCancellation] to tell a
  * user-initiated dismissal apart from a genuine failure.
  */
-fun promptBiometricEnrollment(
+fun enrollBiometric(
     activity: FragmentActivity,
-    title: String,
-    subtitle: String,
-    negativeButton: String,
-    onSuccess: () -> Unit,
-    onError: (Int, CharSequence) -> Unit
-) = showBiometricPrompt(activity, title, subtitle, negativeButton, onSuccess, onError)
-
-private fun showBiometricPrompt(
-    activity: FragmentActivity,
+    keyManager: BiometricKeyManager,
     title: String,
     subtitle: String,
     negativeButton: String,
@@ -136,13 +139,55 @@ private fun showBiometricPrompt(
         onError(status, "")
         return
     }
+    if (!keyManager.createKey()) {
+        onError(BIOMETRIC_ERROR_KEY_UNAVAILABLE, "")
+        return
+    }
+    showBiometricPrompt(
+        activity = activity,
+        keyManager = keyManager,
+        title = title,
+        subtitle = subtitle,
+        negativeButton = negativeButton,
+        onSuccess = onSuccess,
+        onError = { code, message ->
+            keyManager.deleteKey()
+            onError(code, message)
+        }
+    )
+}
+
+private fun showBiometricPrompt(
+    activity: FragmentActivity,
+    keyManager: BiometricKeyManager,
+    title: String,
+    subtitle: String,
+    negativeButton: String,
+    onSuccess: () -> Unit,
+    onError: (Int, CharSequence) -> Unit
+) {
+    val status = biometricStatus(activity)
+    if (status != BiometricManager.BIOMETRIC_SUCCESS) {
+        Log.w(TAG, "Biometric unavailable, status=$status")
+        onError(status, "")
+        return
+    }
+    val cipher = keyManager.createAuthCipher()
+    if (cipher == null) {
+        onError(BIOMETRIC_ERROR_KEY_UNAVAILABLE, "")
+        return
+    }
 
     val prompt = BiometricPrompt(
         activity,
         ContextCompat.getMainExecutor(activity),
         object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                onSuccess()
+                if (keyManager.confirmAuthenticated(result.cryptoObject?.cipher)) {
+                    onSuccess()
+                } else {
+                    onError(BIOMETRIC_ERROR_KEY_UNAVAILABLE, "")
+                }
             }
 
             override fun onAuthenticationFailed() {
@@ -161,6 +206,7 @@ private fun showBiometricPrompt(
             .setSubtitle(subtitle)
             .setNegativeButtonText(negativeButton)
             .setAllowedAuthenticators(BIOMETRIC_AUTHENTICATORS)
-            .build()
+            .build(),
+        BiometricPrompt.CryptoObject(cipher)
     )
 }

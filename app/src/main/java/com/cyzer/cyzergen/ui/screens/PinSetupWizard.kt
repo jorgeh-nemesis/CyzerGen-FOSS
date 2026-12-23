@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,7 +47,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,7 +63,7 @@ import com.cyzer.cyzergen.ui.components.CyzerGenWordmark
 import com.cyzer.cyzergen.ui.components.PinDots
 import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.components.isBiometricCancellation
-import com.cyzer.cyzergen.ui.components.promptBiometricEnrollment
+import com.cyzer.cyzergen.ui.components.enrollBiometric
 import com.cyzer.cyzergen.ui.theme.CyzerColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -124,16 +124,15 @@ fun PinSetupWizard(
         }
         // Let the dialog window finish tearing down first.
         delay(200)
-        promptBiometricEnrollment(
+        enrollBiometric(
             activity = host,
+            keyManager = BiometricKeyManager(appContext),
             title = biometricTitle,
             subtitle = biometricSubtitle,
             negativeButton = biometricCancel,
             onSuccess = {
                 coroutineScope.launch {
-                    // The Keystore key only marks enrollment; never fail the setup
-                    // after the user has successfully scanned.
-                    runCatching { BiometricKeyManager(appContext).getOrCreateKey() }
+                    // The Keystore key was created and confirmed by the scan itself.
                     preferencesManager.setBiometricEnabled(true)
                     promptPending = false
                     onSuccess()
@@ -197,7 +196,7 @@ fun PinSetupWizard(
                         },
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         letterSpacing = 2.sp,
                         color = CyzerColors.TextSecondary
                     )
@@ -228,7 +227,7 @@ fun PinSetupWizard(
                             text = biometricEnrollDescription,
                             style = MaterialTheme.typography.bodyMedium,
                             color = CyzerColors.TextSecondary,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = InterFontFamily,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
@@ -242,7 +241,7 @@ fun PinSetupWizard(
                             text = wizardMetricsHint,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = InterFontFamily
                         )
                     }
                     errorMessage?.let { error ->
@@ -251,7 +250,7 @@ fun PinSetupWizard(
                             text = error,
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = InterFontFamily,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                         )
@@ -290,7 +289,7 @@ fun PinSetupWizard(
                             ) {
                                 Text(
                                     text = stringResource(R.string.btn_skip),
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = InterFontFamily,
                                     fontSize = 13.sp,
                                     letterSpacing = 0.sp,
                                     maxLines = 1,
@@ -305,7 +304,7 @@ fun PinSetupWizard(
                             ) {
                                 Text(
                                     text = stringResource(R.string.btn_abort),
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = InterFontFamily,
                                     fontSize = 13.sp,
                                     letterSpacing = 0.sp,
                                     maxLines = 1,
@@ -366,7 +365,7 @@ fun PinSetupWizard(
                                 } else {
                                     stringResource(R.string.btn_continue)
                                 },
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = InterFontFamily,
                                 fontSize = 13.sp,
                                 letterSpacing = 0.sp,
                                 maxLines = 1,

@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import android.util.Log
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.data.AuthManager
+import com.cyzer.cyzergen.data.BiometricKeyManager
 import com.cyzer.cyzergen.data.PreferencesManager
 import com.cyzer.cyzergen.ui.components.BiometricUnlockButton
 import com.cyzer.cyzergen.ui.components.CyzerGenWordmark
@@ -62,8 +63,8 @@ fun LockScreen(
     var securityFeedbackMessage by remember { mutableStateOf(context.getString(R.string.lock_prompt_pin)) }
     var isVerifying by remember { mutableStateOf(false) }
 
-    val failedAttempts by authManager.failedAttempts.collectAsState()
-    val isLockedOut = failedAttempts >= AuthManager.MAX_FAILED_ATTEMPTS
+    val lockoutRemaining by rememberLockoutRemaining(authManager)
+    val isLockedOut = lockoutRemaining > 0L
     val biometricEnabledPref by preferencesManager.isBiometricEnabled.collectAsState(initial = false)
 
     Column(
@@ -90,7 +91,7 @@ fun LockScreen(
             Text(
                 text = if (isVerifying) stringResource(R.string.lock_processing) else securityFeedbackMessage,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = InterFontFamily,
                 textAlign = TextAlign.Center,
                 color = when {
                     isVerifying -> MaterialTheme.colorScheme.primary
@@ -120,9 +121,9 @@ fun LockScreen(
         ) {
             if (isLockedOut) {
                 Text(
-                    text = stringResource(R.string.lock_too_many_attempts),
+                    text = stringResource(R.string.lock_too_many_attempts, formatLockoutRemaining(lockoutRemaining)),
                     color = MaterialTheme.colorScheme.error,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = InterFontFamily,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
@@ -142,8 +143,16 @@ fun LockScreen(
             // Show biometric button if available and enabled by the user
             var keyAvailable by remember { mutableStateOf(false) }
 
+            val keyManager = remember { BiometricKeyManager(context.applicationContext) }
+
             LaunchedEffect(biometricEnabledPref) {
-                keyAvailable = biometricEnabledPref && authManager.isBiometricAvailable()
+                if (biometricEnabledPref && !keyManager.isKeyAvailable()) {
+                    // Enabled in an older version (key not bound to authentication) or already
+                    // invalidated by Android: require re-enrollment instead of trusting the flag.
+                    keyManager.deleteKey()
+                    preferencesManager.setBiometricEnabled(false)
+                }
+                keyAvailable = biometricEnabledPref && keyManager.isKeyAvailable() && keyManager.canAuthenticate()
             }
 
             val showBiometricButton = keyAvailable
@@ -151,27 +160,22 @@ fun LockScreen(
             if (showBiometricButton) {
                 Spacer(modifier = Modifier.height(16.dp))
                 BiometricUnlockButton(
+                    keyManager = keyManager,
                     onBiometricSuccess = {
-                        coroutineScope.launch {
-                            try {
-                                if (authManager.verifyBiometric()) {
-                                    onUnlockValidated()
-                                } else {
-                                    // Biometric failed, fall back to PIN
-                                    securityFeedbackMessage = context.getString(R.string.lock_denied)
-                                    validationFailureErrorState = true
-                                }
-                            } catch (e: Exception) {
-                                Log.e("LockScreen", "Biometric failed", e)
-                                securityFeedbackMessage = context.getString(R.string.lock_denied)
-                                validationFailureErrorState = true
-                            }
-                        }
+                        // The Keystore already confirmed the authentication; a completed
+                        // biometric unlock also clears any PIN lockout.
+                        authManager.onBiometricUnlock()
+                        onUnlockValidated()
                     },
                     onBiometricFailure = {
-                        // Prompt cancelled or errored — keep the PIN pad available
+                        // Prompt errored — keep the PIN pad available
                         securityFeedbackMessage = context.getString(R.string.lock_denied)
                         validationFailureErrorState = true
+                        if (!keyManager.isKeyAvailable()) {
+                            // The key was invalidated (for example a new fingerprint was added).
+                            keyAvailable = false
+                            coroutineScope.launch { preferencesManager.setBiometricEnabled(false) }
+                        }
                     },
                     iconTint = MaterialTheme.colorScheme.primary
                 )
@@ -189,9 +193,7 @@ fun LockScreen(
                                 } else {
                                     validationFailureErrorState = true
                                     securityFeedbackMessage = context.getString(R.string.lock_denied)
-                                    val attempts = authManager.failedAttempts.value
-                                    val delayMs = 100L * (1L shl attempts.coerceAtMost(10))
-                                    delay(delayMs)
+                                    delay(300L)
                                     pinEntryBuffer = ""
                                 }
                             } finally {
@@ -203,7 +205,7 @@ fun LockScreen(
                 enabled = pinEntryBuffer.length >= 4 && !isLockedOut && !isVerifying,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
             ) {
-                Text(stringResource(R.string.btn_continue), fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.btn_continue), fontFamily = InterFontFamily)
             }
         }
     }

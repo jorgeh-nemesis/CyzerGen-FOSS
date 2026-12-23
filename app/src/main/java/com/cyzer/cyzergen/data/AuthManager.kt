@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import android.util.Log
 
 /**
  * Single source of truth for PIN verification and failed-attempt tracking.
@@ -15,66 +14,45 @@ import android.util.Log
  * It is shared by the launch lock, the disable-lock dialog and the change-PIN
  * wizard so the lockout cannot be bypassed by switching screens. Verification
  * is serialized with a mutex, which also prevents rapid taps from racing the
- * attempt counter or running BCrypt twice.
+ * attempt counter or running BCrypt twice. The counter and lockout deadline are
+ * persisted (see [LockoutPolicy]), so restarting the app does not reset them.
  */
-class AuthManager(private val securePrefs: SecurePreferencesManager) {
-
-    companion object {
-        const val MAX_FAILED_ATTEMPTS = 5
-    }
-
+class AuthManager(
+    private val securePrefs: SecurePreferencesManager,
+    private val policy: LockoutPolicy = LockoutPolicy(securePrefs, AndroidLockoutClock(securePrefs.context))
+) {
     private val verificationMutex = Mutex()
-    private val _failedAttempts = MutableStateFlow(0)
+    private val _failedAttempts = MutableStateFlow(policy.failedAttempts)
+
+    /** Persisted number of consecutive wrong PINs. Re-read [lockoutRemainingMillis] when it changes. */
     val failedAttempts: StateFlow<Int> = _failedAttempts.asStateFlow()
 
-    /** True once the shared attempt limit has been reached. */
+    /** Milliseconds until PIN entry is allowed again, or 0 when not locked out. */
+    fun lockoutRemainingMillis(): Long = policy.remainingMillis()
+
     val isLockedOut: Boolean
-        get() = _failedAttempts.value >= MAX_FAILED_ATTEMPTS
+        get() = policy.isLockedOut()
 
     suspend fun verify(pin: String): Boolean = withContext(Dispatchers.IO) {
         verificationMutex.withLock {
-            if (_failedAttempts.value >= MAX_FAILED_ATTEMPTS) {
+            if (policy.isLockedOut()) {
                 return@withLock false
             }
 
             val valid = securePrefs.verifyPin(pin)
             if (valid) {
-                _failedAttempts.value = 0
+                policy.recordSuccess()
             } else {
-                _failedAttempts.value += 1
+                policy.recordFailure()
             }
+            _failedAttempts.value = policy.failedAttempts
             valid
         }
     }
 
-    /**
-     * Checks if biometric authentication is available and verifies using the
-     * biometric key.
-     *
-     * @return true if biometric verification succeeds, false otherwise.
-     */
-    suspend fun verifyBiometric(): Boolean = withContext(Dispatchers.IO) {
-        try {
-            // The BiometricPrompt has already authenticated the user with a
-            // fingerprint at this point. We only need to confirm a PIN hash still
-            // exists and the device can still authenticate biometrically.
-            val keyManager = BiometricKeyManager(securePrefs.context)
-            securePrefs.hasPin() && keyManager.canAuthenticate()
-        } catch (e: Exception) {
-            Log.e("AuthManager", "Biometric verification failed", e)
-            false
-        }
-    }
-
-    /**
-     * Returns true if the device currently has usable biometric hardware with at
-     * least one enrolled fingerprint or face.
-     */
-    suspend fun isBiometricAvailable(): Boolean = withContext(Dispatchers.IO) {
-        try {
-            BiometricKeyManager(securePrefs.context).canAuthenticate()
-        } catch (e: Exception) {
-            false
-        }
+    /** A completed Keystore-bound biometric unlock is a valid credential and clears the lockout. */
+    fun onBiometricUnlock() {
+        policy.recordSuccess()
+        _failedAttempts.value = policy.failedAttempts
     }
 }

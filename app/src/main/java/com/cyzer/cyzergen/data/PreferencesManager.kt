@@ -40,10 +40,12 @@ class PreferencesManager(private val context: Context) {
     suspend fun setSecurityLockEnabled(enabled: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[SECURITY_LOCK_ENABLED] = enabled
+            if (!enabled) prefs[BIOMETRIC_ENABLED] = false
         }
         if (!enabled) {
             withContext(Dispatchers.IO) {
                 securePrefs.clearPin()
+                BiometricKeyManager(context).deleteKey()
             }
         }
     }

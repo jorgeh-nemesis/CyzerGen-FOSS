@@ -1,5 +1,6 @@
 package com.cyzer.cyzergen.ui.screens
 
+import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -44,15 +44,15 @@ fun DisableLockConfirmDialog(
     var isVerifying by remember { mutableStateOf(false) }
 
     val authManager = preferencesManager.authManager
-    val failedAttempts by authManager.failedAttempts.collectAsState()
-    val isLockedOut = failedAttempts >= AuthManager.MAX_FAILED_ATTEMPTS
+    val lockoutRemaining by rememberLockoutRemaining(authManager)
+    val isLockedOut = lockoutRemaining > 0L
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_confirm_identity_title), fontFamily = FontFamily.Monospace) },
+        title = { Text(stringResource(R.string.dialog_confirm_identity_title), fontFamily = InterFontFamily) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.dialog_confirm_identity_body), fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.dialog_confirm_identity_body), fontFamily = InterFontFamily)
 
                 PinEntry(
                     value = pinEntryBuffer,
@@ -71,14 +71,14 @@ fun DisableLockConfirmDialog(
                         text = stringResource(R.string.lock_processing),
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                     isLockedOut -> Text(
-                        text = stringResource(R.string.lock_too_many_attempts),
+                        text = stringResource(R.string.lock_too_many_attempts, formatLockoutRemaining(lockoutRemaining)),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
@@ -106,12 +106,12 @@ fun DisableLockConfirmDialog(
                 },
                 enabled = pinEntryBuffer.length >= 4 && !isVerifying && !isLockedOut
             ) {
-                Text(stringResource(R.string.btn_confirm), fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.btn_confirm), fontFamily = InterFontFamily)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.btn_cancel), fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.btn_cancel), fontFamily = InterFontFamily)
             }
         },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.Inherit)

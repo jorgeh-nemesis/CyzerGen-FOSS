@@ -28,7 +28,7 @@
     <string name="lock_prompt_pin">Digite seu PIN</string>
     <string name="lock_processing">Validando assinaturas de segurança…</string>
     <string name="lock_denied">ACESSO NEGADO – LIMPANDO MEMÓRIA</string>
-    <string name="lock_too_many_attempts">Muitas tentativas. Reinicie o aplicativo para tentar novamente.</string>
+    <string name="lock_too_many_attempts">Muitas tentativas. Tente novamente em %1$s.</string>
     <string name="pin_dots_state_description">%1$d de %2$d dígitos inseridos</string>
     <string name="pin_entry_content_description">Entrada de PIN</string>
     <string name="copy_password">Copiar senha</string>

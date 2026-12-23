@@ -28,7 +28,7 @@
     <string name="lock_prompt_pin">Enter your PIN</string>
     <string name="lock_processing">Validating security signatures…</string>
     <string name="lock_denied">ACCESS DENIED – RESETTING BUFFER</string>
-    <string name="lock_too_many_attempts">Too many attempts. Restart the app to try again.</string>
+    <string name="lock_too_many_attempts">Too many attempts. Try again in %1$s.</string>
     <string name="pin_dots_state_description">%1$d of %2$d digits entered</string>
     <string name="pin_entry_content_description">PIN entry</string>
     <string name="copy_password">Copy password</string>
