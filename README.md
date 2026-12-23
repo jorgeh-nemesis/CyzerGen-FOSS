@@ -8,21 +8,25 @@ Cyzer Gen creates strong, random credentials entirely on-device. No network, no 
 
 * **No network access:** `android.permission.INTERNET` is never declared. Generation, strength estimation, and clipboard handling are 100% local.
 * **CSPRNG:** passwords are generated with `java.security.SecureRandom`, guaranteeing at least one character from every enabled character class.
-* **Clipboard auto-clear:** copied passwords are flagged sensitive on Android 13+ and wiped after **45 seconds** — only if the clipboard still holds what Cyzer Gen put there, so a newer copy is never clobbered.
-* **No persisted history:** the recent-passwords list is in-memory only (last 5) and is never written to disk, a database, or backups.
-* **Optional app lock:** PIN and/or biometric (fingerprint) unlock, backed by Android Keystore, with a PIN fallback. Optional — the generator works with no lock configured.
-* **Screen capture blocked:** `FLAG_SECURE` prevents screenshots and task-switcher previews of generated secrets.
+* **Clipboard auto-clear:** copied passwords are flagged sensitive on Android 13+ and the clipboard is cleared **45 seconds** later by a timer that keeps running while the app is locked or in the background. It holds only a hash of the copied text. Android 10+ hides the clipboard from apps in the background; in that case the app clears it without checking what it holds, and it only skips the clear when it can read the clipboard and finds something else.
+* **No persisted history:** the recent-passwords list is in-memory only (last 5) and is never written to disk, a database, or backups. It is cleared whenever the app locks.
+* **Optional app lock:** a 4–6 digit PIN, stored as a BCrypt hash (cost 12) in `EncryptedSharedPreferences`. Optional — the generator works with no lock configured. If the Keystore-backed store cannot be opened (for example after a restore), the unusable lock is reset instead of trapping you on the lock screen.
+* **PIN brute-force resistance:** the fifth wrong PIN starts a 30-second lockout that doubles with each further failure, up to 30 minutes. The counter and deadline are persisted, so restarting the app does not reset them, and within one boot the wait is measured on the monotonic clock so changing the device clock does not shorten it.
+* **Re-lock:** the app locks whenever it leaves the foreground.
+* **Biometric unlock:** fingerprint unlock uses `BiometricPrompt` with `BIOMETRIC_STRONG` and an Android Keystore AES key that requires user authentication for every use and is invalidated when a new fingerprint is enrolled. The app unlocks only after the Keystore accepts the authenticated cipher. The PIN always remains the fallback, and a successful biometric unlock clears the PIN lockout. Biometric unlock enabled in v1.0.0 used a key that was not tied to authentication, so it must be turned on again.
+* **Screen capture blocked:** release builds set `FLAG_SECURE`, which prevents screenshots, screen recordings and task-switcher previews of generated secrets. Debug builds leave it off for development.
+* **Release hardening:** release builds are minified and resource-shrunk with R8.
 
 ## Features
 
 * **Password mode** with per-class toggles (lower / upper / digits / symbols), an exclude-similar-characters option, and an 8–64 length slider.
-* **Passphrase mode** built on a large English wordlist, with word count and per-word capitalization.
-* **One-tap presets:** NIST Strong, Memorable, PIN-only, URL-safe.
+* **Passphrase mode** built on a 2,053-word English wordlist, with a 3–10 word count and per-word capitalization.
+* **One-tap presets:** NIST Strong (24 characters of letters and digits, no required symbols: length over forced complexity), Memorable (five capitalized words), PIN-only (six digits) and URL-safe (16 characters).
 * **Live entropy & strength meter:** a segmented, animated meter plus bit count updates in real time as you change length or character sets.
 * **NIST Guidelines tab:** a short, readable summary of NIST SP 800-63B recommendations (length over complexity, no forced rotation, mutation masking).
 * **Copy feedback:** copy icon morphs to a checkmark with light haptic feedback — no toast, no popup.
 * **English & Brazilian Portuguese**, switchable at runtime.
-* Shared design language with Cyzer Pass (accent `#2EFC54` on dark elevated surfaces).
+* Shared design language with Cyzer Pass (accent `#2EFC54` on dark elevated surfaces) and Cyzer identity v3.0 typography: Inter for the interface and JetBrains Mono for the wordmark, generated secrets and PIN digits, both bundled (SIL OFL 1.1; licenses in `assets/fonts/`).
 
 ## Project structure
 
@@ -36,15 +40,17 @@ app/src/main/java/com/cyzer/cyzergen/
     WordList.kt                   Passphrase wordlist
   data/
     PreferencesManager.kt         Locale / lock preferences
-    AuthManager.kt                PIN verification + lockout
-    BiometricKeyManager.kt        Keystore-backed biometric key
+    AuthManager.kt                PIN verification + persisted lockout
+    LockoutPolicy.kt              Backoff rules (monotonic clock, injectable for tests)
+    SecurePreferencesManager.kt   BCrypt PIN hash + lockout state (EncryptedSharedPreferences)
+    BiometricKeyManager.kt        Authentication-bound Keystore key for biometric unlock
   ui/
     MainActivity hosts MainScreen (Generator / NIST tabs)
     screens/                      Generator, lock, PIN setup/change wizards
     components/                   Keypad, PIN dots, wordmark, strength meter, copy button
-    theme/                        Shared Cyzer palette, shapes, typography
+    theme/                        Shared Cyzer palette, shapes, bundled Inter / JetBrains Mono typography
   util/
-    SecureClipboard.kt            Sensitive clipboard + 45s auto-clear
+    SecureClipboard.kt            Sensitive clipboard + 45 s app-scoped auto-clear
     LocaleHelper.kt               Runtime locale wrapping
 ```
 
@@ -64,7 +70,7 @@ cd CyzerGen-FOSS
 ./gradlew assembleRelease    # release build
 ```
 
-Release builds are signed with the Cyzer suite key. See
+Release builds are minified and resource-shrunk with R8, and signed with the Cyzer suite key. See
 [`RELEASE.md`](RELEASE.md) for the maintainer procedure.
 
 ## Testing
@@ -72,6 +78,10 @@ Release builds are signed with the Cyzer suite key. See
 ```bash
 ./gradlew test
 ```
+
+The 20 host-side tests cover password generation (character classes, exclusions), the entropy
+calculator, the persisted lockout policy (backoff, restart persistence, clock changes) and the
+clipboard clear decision.
 
 ## Icons
 
@@ -85,8 +95,8 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 The latest signed APK is published on GitHub Releases:
 
-* [Cyzer Gen v1.0.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
-* Asset: `CyzerGen-v1.0.0.apk`
+* [Cyzer Gen v1.1.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
+* Asset: `CyzerGen-v1.1.0.apk`
 
 Cyzer Gen requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -103,7 +113,7 @@ Verify a download:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs CyzerGen-v1.0.0.apk
+apksigner verify --print-certs CyzerGen-v1.1.0.apk
 ```
 
 The certificate digest printed by `apksigner` must match the fingerprint above.
