@@ -4,6 +4,12 @@ An offline-first Android password & passphrase generator built with Kotlin and J
 
 Cyzer Gen creates strong, random credentials entirely on-device. No network, no cloud, no telemetry. Generate, copy, and hand off to your vault; nothing is ever sent anywhere.
 
+## Screenshots
+
+| Passwords or passphrases with a live entropy meter and one-tap copy | Built-in NIST guidance and an optional PIN or fingerprint lock |
+| --- | --- |
+| ![Cyzer Gen generator screen in passphrase mode with the strength meter, next to a generated password and the security policies settings](assets/screenshots/cyzer-gen-generator.png) | ![Cyzer Gen NIST guidelines tab, next to the PIN keypad with fingerprint unlock](assets/screenshots/cyzer-gen-nist-unlock.png) |
+
 ## Key Security Properties
 
 * **No network access:** `android.permission.INTERNET` is never declared. Generation, strength estimation, and clipboard handling are 100% local.
