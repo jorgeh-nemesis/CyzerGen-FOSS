@@ -5,7 +5,11 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -16,6 +20,11 @@ import com.cyzer.cyzergen.ui.LocalHostActivity
 import com.cyzer.cyzergen.ui.screens.LockScreen
 import com.cyzer.cyzergen.ui.screens.MainScreen
 import com.cyzer.cyzergen.ui.theme.CyzerGenTheme
+import com.cyzer.cyzergen.ui.theme.GlassBackdropController
+import com.cyzer.cyzergen.ui.theme.GlassWindowBlurRadius
+import com.cyzer.cyzergen.ui.theme.LocalGlassBackdropController
+import com.cyzer.cyzergen.ui.theme.cyzerAmbientBackground
+import com.cyzer.cyzergen.ui.theme.rememberGlassEnabled
 import com.cyzer.cyzergen.util.LocaleHelper
 import kotlinx.coroutines.flow.first
 
@@ -47,6 +56,16 @@ class MainActivity : FragmentActivity() {
                 LocalHostActivity provides this@MainActivity
             ) {
                 CyzerGenTheme {
+                    val glassBackdrop = remember { GlassBackdropController() }
+                    val glassEnabled = rememberGlassEnabled()
+                    // Blur our own content while a glass dialog is open; the
+                    // dialog window stays translucent so the blurred screen shows
+                    // through. Older devices get flat surfaces and no blur.
+                    val blurModifier = if (glassEnabled && glassBackdrop.activeCount > 0) {
+                        Modifier.blur(GlassWindowBlurRadius, GlassWindowBlurRadius)
+                    } else {
+                        Modifier
+                    }
                     var isUnlocked by remember { mutableStateOf(false) }
                     var isSecurityEnabled by remember { mutableStateOf(false) }
                     var isLoading by remember { mutableStateOf(true) }
@@ -83,13 +102,22 @@ class MainActivity : FragmentActivity() {
                         }
                     }
 
-                    if (!isLoading) {
-                        if (isUnlocked) MainScreen(prefsManager)
-                        else LockScreen(
-                            authManager = prefsManager.authManager,
-                            preferencesManager = prefsManager,
-                            onUnlockValidated = { isUnlocked = true }
-                        )
+                    CompositionLocalProvider(LocalGlassBackdropController provides glassBackdrop) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(blurModifier)
+                                .cyzerAmbientBackground()
+                        ) {
+                            if (!isLoading) {
+                                if (isUnlocked) MainScreen(prefsManager)
+                                else LockScreen(
+                                    authManager = prefsManager.authManager,
+                                    preferencesManager = prefsManager,
+                                    onUnlockValidated = { isUnlocked = true }
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -4,6 +4,7 @@ import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -30,6 +32,9 @@ import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.data.AuthManager
 import com.cyzer.cyzergen.data.PreferencesManager
 import com.cyzer.cyzergen.ui.components.PinEntry
+import com.cyzer.cyzergen.ui.theme.GlassWindowBackdrop
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.rememberGlassCardFill
 import kotlinx.coroutines.launch
 
 @Composable
@@ -47,11 +52,19 @@ fun DisableLockConfirmDialog(
     val lockoutRemaining by rememberLockoutRemaining(authManager)
     val isLockedOut = lockoutRemaining > 0L
 
+    val dialogFill = rememberGlassCardFill()
+    val dialogShape = RoundedCornerShape(24.dp)
+
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.cyzerGlass(dialogShape, dialogFill),
+        shape = dialogShape,
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.dialog_confirm_identity_title), fontFamily = InterFontFamily) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                GlassWindowBackdrop()
                 Text(stringResource(R.string.dialog_confirm_identity_body), fontFamily = InterFontFamily)
 
                 PinEntry(

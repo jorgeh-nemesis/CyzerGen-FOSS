@@ -33,6 +33,7 @@ import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.components.CopyButton
 import com.cyzer.cyzergen.ui.components.StrengthMeter
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
 
 @Composable
 fun PasswordResultCard(
@@ -40,12 +41,14 @@ fun PasswordResultCard(
     onGenerate: () -> Unit,
     onCopy: () -> Unit
 ) {
+    val shape = MaterialTheme.shapes.large
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, CyzerColors.Outline), MaterialTheme.shapes.large),
-        colors = CardDefaults.cardColors(containerColor = CyzerColors.SurfaceElevated),
-        shape = MaterialTheme.shapes.large
+            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Unmasked output, animated as a single container (fast fade + subtle slide)

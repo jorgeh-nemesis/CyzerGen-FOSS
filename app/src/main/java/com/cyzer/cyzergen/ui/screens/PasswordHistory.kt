@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
 
 @Composable
 fun PasswordHistory(
@@ -38,7 +43,19 @@ fun PasswordHistory(
 ) {
     if (history.size <= 1) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val shape = MaterialTheme.shapes.large
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -71,5 +88,6 @@ fun PasswordHistory(
                 )
             }
         }
+    }
     }
 }

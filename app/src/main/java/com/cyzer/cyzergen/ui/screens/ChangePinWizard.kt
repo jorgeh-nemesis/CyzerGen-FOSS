@@ -53,6 +53,7 @@ import com.cyzer.cyzergen.ui.components.CyzerGenWordmark
 import com.cyzer.cyzergen.ui.components.PinDots
 import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerAmbientBackground
 import kotlinx.coroutines.launch
 
 enum class ChangePinStep { VERIFY_CURRENT, CREATE_NEW, CONFIRM_NEW }
@@ -124,12 +125,7 @@ fun ChangePinWizard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(CyzerColors.AccentSoft, Color.Transparent),
-                            radius = 900f
-                        )
-                    )
+                    .cyzerAmbientBackground()
                     .verticalScroll(rememberScrollState())
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(24.dp),

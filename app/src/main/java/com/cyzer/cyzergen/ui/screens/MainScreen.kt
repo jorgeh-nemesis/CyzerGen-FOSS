@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.data.PreferencesManager
+import com.cyzer.cyzergen.ui.theme.CyzerColors
 import com.cyzer.cyzergen.ui.theme.CyzerGreen
 import com.cyzer.cyzergen.ui.theme.DarkSlate
 import kotlinx.coroutines.flow.first
@@ -71,15 +72,15 @@ fun MainScreen(preferencesManager: PreferencesManager) {
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = darkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
-        containerColor = darkBackground
+        containerColor = Color.Transparent
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = darkBackground,
+                containerColor = Color.Transparent,
                 contentColor = neonGreen,
                 indicator = { tabPositions ->
                     if (selectedTab < tabPositions.size) {
@@ -89,7 +90,7 @@ fun MainScreen(preferencesManager: PreferencesManager) {
                         )
                     }
                 },
-                divider = { HorizontalDivider(color = Color.DarkGray) }
+                divider = { HorizontalDivider(color = CyzerColors.Outline) }
             ) {
                 tabLabels.forEachIndexed { index, title ->
                     Tab(

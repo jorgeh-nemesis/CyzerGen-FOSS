@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.data.PreferencesManager
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
 
@@ -50,12 +51,14 @@ fun SecuritySettingsCard(
 ) {
     val biometricEnabled by preferencesManager.isBiometricEnabled.collectAsState(initial = false)
 
+    val shape = MaterialTheme.shapes.large
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, CyzerColors.Outline), MaterialTheme.shapes.large),
-        colors = CardDefaults.cardColors(containerColor = CyzerColors.SurfaceElevated),
-        shape = MaterialTheme.shapes.large
+            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(

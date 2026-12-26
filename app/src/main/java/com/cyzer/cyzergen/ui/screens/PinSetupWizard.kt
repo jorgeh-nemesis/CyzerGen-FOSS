@@ -65,6 +65,7 @@ import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.components.isBiometricCancellation
 import com.cyzer.cyzergen.ui.components.enrollBiometric
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerAmbientBackground
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -166,12 +167,7 @@ fun PinSetupWizard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(CyzerColors.AccentSoft, Color.Transparent),
-                            radius = 900f
-                        )
-                    )
+                    .cyzerAmbientBackground()
                     .verticalScroll(rememberScrollState())
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(24.dp),

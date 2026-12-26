@@ -12,13 +12,31 @@ object CyzerColors {
     val SurfaceElevated = Color(0xFF222222)
     val SurfaceHighlight = Color(0xFF2A2A2A)
     val Outline = Color(0xFF333333)
-    val Accent = Color(0xFF2EFC54)
-    val AccentSoft = Color(0x152EFC54)
-    val AccentBorder = Color(0x502EFC54)
+    // Cyzer brand palette (Identidade Visual v3): Signal is the accent,
+    // Growth is the slightly deeper companion.
+    val Accent = Color(0xFF00CF6A)
+    val AccentSoft = Color(0x1500CF6A)
+    val AccentBorder = Color(0x5000CF6A)
+    val AccentTrack = Color(0x3000CF6A)
+    val Growth = Color(0xFF06B051)
     val TextPrimary = Color(0xFFFFFFFF)
     val TextSecondary = Color(0xFFB0B0B0)
     val TextMuted = Color(0xFF8A8A8A)
     val Warning = Color(0xFFFFC857)
     val WarningSoft = Color(0x1AFFC857)
     val Danger = Color(0xFFFF6B6B)
+
+    // Dark glass tokens shared with Cyzer Pass: translucent dark fill,
+    // hairline border and top highlight. Blurred variants are used when real
+    // backdrop blur is live (Android 12+); older devices get flat surfaces.
+    val GlassCardFill = Color(0xD00E110F)
+    val GlassSheetFill = Color(0xD80D100E)
+    val GlassCardFillBlurred = Color(0x990A0D0B)
+    val GlassSheetFillBlurred = Color(0xA8080B09)
+    val GlassHighlight = Color(0x33FFFFFF)
+    // Secondary translucent layers for controls nested inside a glass surface.
+    val GlassLayerFill = Color(0x12FFFFFF)
+    val GlassLayerBorder = Color(0x1FFFFFFF)
+    val AmbientGlow = Color(0x1700CF6A)
+    val AmbientGlowSoft = Color(0x0F00CF6A)
 }

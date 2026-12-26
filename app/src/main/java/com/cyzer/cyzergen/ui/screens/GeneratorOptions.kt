@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -138,12 +139,14 @@ fun GeneratorOptions(
         }
 
         // Options card (character sets + length OR word count)
+        val optionsShape = MaterialTheme.shapes.large
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(BorderStroke(1.dp, CyzerColors.Outline), MaterialTheme.shapes.large),
-            colors = CardDefaults.cardColors(containerColor = CyzerColors.SurfaceElevated),
-            shape = MaterialTheme.shapes.large
+                .cyzerGlass(optionsShape, CyzerColors.GlassCardFill),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            shape = optionsShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -350,10 +353,10 @@ private fun CharacterChip(text: String, isSelected: Boolean, modifier: Modifier 
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (isSelected) CyzerColors.AccentSoft else CyzerColors.SurfaceHighlight)
+            .background(if (isSelected) CyzerColors.AccentSoft else CyzerColors.GlassLayerFill)
             .border(
                 1.dp,
-                if (isSelected) CyzerColors.AccentBorder else CyzerColors.Outline,
+                if (isSelected) CyzerColors.AccentBorder else CyzerColors.GlassLayerBorder,
                 RoundedCornerShape(14.dp)
             )
             .selectable(

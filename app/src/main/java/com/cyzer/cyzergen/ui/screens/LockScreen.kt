@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -47,6 +49,7 @@ import com.cyzer.cyzergen.ui.components.CyzerGenWordmark
 import com.cyzer.cyzergen.ui.components.PinDots
 import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.theme.CyzerColors
+import com.cyzer.cyzergen.ui.theme.cyzerGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -70,21 +73,23 @@ fun LockScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(CyzerColors.AccentSoft, Color.Transparent),
-                    radius = 900f
-                )
-            )
             .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding()
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+      Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .cyzerGlass(RoundedCornerShape(26.dp), CyzerColors.GlassCardFill)
+            .padding(horizontal = 22.dp, vertical = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+      ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(top = 20.dp)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             CyzerGenWordmark(fontSize = 30.sp)
             Spacer(modifier = Modifier.height(12.dp))
@@ -208,5 +213,6 @@ fun LockScreen(
                 Text(stringResource(R.string.btn_continue), fontFamily = InterFontFamily)
             }
         }
+      }
     }
 }
