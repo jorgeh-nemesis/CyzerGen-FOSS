@@ -4,6 +4,21 @@ All notable changes to Cyzer Gen are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- Haze frosted glass (Haze 1.6.0) on the top bar, tabs and snackbar; content scrolls under the bar
+  and blurs behind it on Android 12+.
+- Frosted Haze lock-screen card over the static Signal-green blooms.
+- Inline cards (generator options, password result, password history, security settings and NIST
+  guideline cards) now frost the ambient blooms behind them with minimal Haze (20 dp blur), removing
+  the flat plastic sheen.
+
+### Changed
+
+- Android 11 and older keep flat fills for top bars, snackbars, the lock card and inline cards.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
