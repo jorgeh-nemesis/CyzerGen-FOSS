@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The external **Generate for Cyzer Pass** screen no longer wraps “REGENERATE” mid-word: Use
+  password and Regenerate are now stacked full-width actions, so the English and Portuguese
+  labels fit on one line.
+
 ### Added
 
 - **Generate for Cyzer Pass:** a focused generator activity answers the versioned
@@ -15,7 +21,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Caller verification:** requests are accepted only from the Cyzer Pass package
   (`com.cyzer.cyzerpass`) signed with the Cyzer suite certificate; the certificate is checked
   before any UI, generation or result. Unsupported contract versions return a typed error.
-- Contract and certificate-pin unit tests (24 host-side tests in total).
+- Contract, certificate-pin and passphrase strength threshold unit tests (25 host-side tests in total).
 
 ## [1.3.0] - 2026-12-26
 

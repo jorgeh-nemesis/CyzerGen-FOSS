@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -189,36 +188,40 @@ private fun ExternalResultCard(
 
             StrengthMeter(entropy = state.previewEntropy)
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(
-                    onClick = onRegenerate,
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.large,
-                    border = BorderStroke(1.dp, CyzerColors.AccentBorder),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CyzerColors.Accent)
-                ) {
-                    Text(
-                        stringResource(R.string.btn_regenerate),
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp
-                    )
-                }
-                Button(
-                    onClick = onUse,
-                    enabled = state.generatedPassword.isNotEmpty(),
-                    modifier = Modifier.weight(1.3f),
-                    colors = ButtonDefaults.buttonColors(containerColor = CyzerColors.Accent),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Text(
-                        stringResource(R.string.btn_use_password),
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = InterFontFamily,
-                        fontSize = 13.sp
-                    )
-                }
+            // Stacked full-width actions: "REGENERATE" / "GERAR NOVAMENTE" do not fit in a
+            // half-width button at this type size and used to wrap mid-word.
+            Button(
+                onClick = onUse,
+                enabled = state.generatedPassword.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = CyzerColors.Accent),
+                shape = MaterialTheme.shapes.large
+            ) {
+                Text(
+                    stringResource(R.string.btn_use_password),
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = InterFontFamily,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            OutlinedButton(
+                onClick = onRegenerate,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                border = BorderStroke(1.dp, CyzerColors.AccentBorder),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = CyzerColors.Accent)
+            ) {
+                Text(
+                    stringResource(R.string.btn_regenerate),
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }

@@ -2,6 +2,7 @@ package com.cyzer.cyzergen.domain
 
 import org.junit.Test
 import org.junit.Assert.*
+import kotlin.math.log2
 
 class PasswordGeneratorTest {
     private val generator = PasswordGenerator()
@@ -32,6 +33,16 @@ class PasswordGeneratorTest {
         val words = result.password.split("-")
         assertEquals(5, words.size)
         assertTrue(result.precomputedEntropy!! > 0)
+    }
+
+    @Test
+    fun testPassphraseStrengthThresholds() {
+        // 3 words (~33 bits) is the rating Cyzer Pass mirrors for passphrases.
+        val bitsPerWord = log2(2053.0)
+        assertEquals(EntropyCalculator.Strength.WEAK, EntropyCalculator.getStrength(bitsPerWord * 3))
+        assertEquals(EntropyCalculator.Strength.FAIR, EntropyCalculator.getStrength(bitsPerWord * 4))
+        assertEquals(EntropyCalculator.Strength.STRONG, EntropyCalculator.getStrength(bitsPerWord * 6))
+        assertEquals(EntropyCalculator.Strength.VERY_STRONG, EntropyCalculator.getStrength(bitsPerWord * 8))
     }
 
     @Test

@@ -90,9 +90,10 @@ Release builds are minified and resource-shrunk with R8, and signed with the Cyz
 ./gradlew test
 ```
 
-The 24 host-side tests cover password generation (character classes, exclusions), the entropy
+The 25 host-side tests cover password generation (character classes, exclusions), the entropy
 calculator, the persisted lockout policy (backoff, restart persistence, clock changes), the
-clipboard clear decision and the Cyzer Pass contract (action/version constants, certificate pin).
+clipboard clear decision, the Cyzer Pass contract (action/version constants, certificate pin) and
+passphrase strength thresholds.
 
 ## Icons
 
