@@ -19,6 +19,7 @@ Cyzer Gen creates strong, random credentials entirely on-device. No network, no 
 * **Optional app lock:** a 4–6 digit PIN, stored as a BCrypt hash (cost 12) in `EncryptedSharedPreferences`. Optional — the generator works with no lock configured. If the Keystore-backed store cannot be opened (for example after a restore), the unusable lock is reset instead of trapping you on the lock screen.
 * **PIN brute-force resistance:** the fifth wrong PIN starts a 30-second lockout that doubles with each further failure, up to 30 minutes. The counter and deadline are persisted, so restarting the app does not reset them, and within one boot the wait is measured on the monotonic clock so changing the device clock does not shorten it.
 * **Re-lock:** the app locks whenever it leaves the foreground.
+* **Verified Cyzer Pass hand-off:** the exported "generate for Cyzer Pass" activity accepts requests only from `com.cyzer.cyzerpass` signed with the Cyzer suite certificate, checked before anything is generated or returned. The optional PIN/fingerprint lock is enforced first. The generated password goes back only through the activity result, and the focused external screen offers no clipboard or recent-history actions.
 * **Biometric unlock:** fingerprint unlock uses `BiometricPrompt` with `BIOMETRIC_STRONG` and an Android Keystore AES key that requires user authentication for every use and is invalidated when a new fingerprint is enrolled. The app unlocks only after the Keystore accepts the authenticated cipher. The PIN always remains the fallback, and a successful biometric unlock clears the PIN lockout. Biometric unlock enabled in v1.0.0 used a key that was not tied to authentication, so it must be turned on again.
 * **Screen capture blocked:** release builds set `FLAG_SECURE`, which prevents screenshots, screen recordings and task-switcher previews of generated secrets. Debug builds leave it off for development.
 * **Release hardening:** release builds are minified and resource-shrunk with R8.
@@ -31,6 +32,7 @@ Cyzer Gen creates strong, random credentials entirely on-device. No network, no 
 * **Live entropy & strength meter:** a segmented, animated meter plus bit count updates in real time as you change length or character sets.
 * **NIST Guidelines tab:** a short, readable summary of NIST SP 800-63B recommendations (length over complexity, no forced rotation, mutation masking).
 * **Copy feedback:** copy icon morphs to a checkmark with light haptic feedback — no toast, no popup.
+* **Generate for Cyzer Pass:** when Cyzer Pass asks for a password, Gen opens a focused generator (same options, presets and entropy meter) whose **Use password** action returns the secret straight to the Pass editor.
 * **English & Brazilian Portuguese**, switchable at runtime.
 * Shared design language with Cyzer Pass (accent `#2EFC54` on dark elevated surfaces) and Cyzer identity v3.0 typography: Inter for the interface and JetBrains Mono for the wordmark, generated secrets and PIN digits, both bundled (SIL OFL 1.1; licenses in `assets/fonts/`).
 
@@ -39,6 +41,9 @@ Cyzer Gen creates strong, random credentials entirely on-device. No network, no 
 ```
 app/src/main/java/com/cyzer/cyzergen/
   MainActivity.kt                 Entry point, locale + lock gate
+  GeneratePasswordActivity.kt     Verified Cyzer Pass request handler (activity result)
+  contract/
+    GeneratePasswordContract.kt   Versioned action/extras + caller package and certificate pin
   domain/
     PasswordGenerator.kt          SecureRandom password/passphrase generation
     CharacterPools.kt             Shared character pools + pool-size math
@@ -52,7 +57,7 @@ app/src/main/java/com/cyzer/cyzergen/
     BiometricKeyManager.kt        Authentication-bound Keystore key for biometric unlock
   ui/
     MainActivity hosts MainScreen (Generator / NIST tabs)
-    screens/                      Generator, lock, PIN setup/change wizards
+    screens/                      Generator, external GeneratePasswordScreen, lock, PIN wizards
     components/                   Keypad, PIN dots, wordmark, strength meter, copy button
     theme/                        Shared Cyzer palette, shapes, bundled Inter / JetBrains Mono typography
   util/
@@ -85,9 +90,9 @@ Release builds are minified and resource-shrunk with R8, and signed with the Cyz
 ./gradlew test
 ```
 
-The 20 host-side tests cover password generation (character classes, exclusions), the entropy
-calculator, the persisted lockout policy (backoff, restart persistence, clock changes) and the
-clipboard clear decision.
+The 24 host-side tests cover password generation (character classes, exclusions), the entropy
+calculator, the persisted lockout policy (backoff, restart persistence, clock changes), the
+clipboard clear decision and the Cyzer Pass contract (action/version constants, certificate pin).
 
 ## Icons
 

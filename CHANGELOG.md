@@ -4,6 +4,19 @@ All notable changes to Cyzer Gen are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Generate for Cyzer Pass:** a focused generator activity answers the versioned
+  `com.cyzer.cyzergen.action.GENERATE_PASSWORD` request from Cyzer Pass with the password returned
+  directly as an activity result. The focused screen keeps the presets, options and entropy meter
+  but has no clipboard or history actions, and Gen's own PIN/fingerprint lock is enforced first.
+- **Caller verification:** requests are accepted only from the Cyzer Pass package
+  (`com.cyzer.cyzerpass`) signed with the Cyzer suite certificate; the certificate is checked
+  before any UI, generation or result. Unsupported contract versions return a typed error.
+- Contract and certificate-pin unit tests (24 host-side tests in total).
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

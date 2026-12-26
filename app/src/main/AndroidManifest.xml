@@ -5,6 +5,12 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
 
+    <!-- Lets the Gen contract verify that its caller really is the installed Cyzer Pass package
+         (package visibility on Android 11+). No permission is requested. -->
+    <queries>
+        <package android:name="com.cyzer.cyzerpass" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -23,6 +29,19 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".GeneratePasswordActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/generate_password_title"
+            android:theme="@style/Theme.CyzerGen">
+            <intent-filter>
+                <action android:name="com.cyzer.cyzergen.action.GENERATE_PASSWORD" />
+
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
     </application>

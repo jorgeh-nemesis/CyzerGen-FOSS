@@ -84,4 +84,9 @@
     <string name="preset_url_safe">URL segura</string>
     <string name="lbl_advanced">AVANÇADO</string>
     <string name="copied">COPIADO</string>
+
+    <string name="generate_password_title">Gerar senha</string>
+    <string name="generate_password_subtitle">Para o Cyzer Pass</string>
+    <string name="btn_use_password">USAR SENHA</string>
+    <string name="btn_regenerate">GERAR NOVAMENTE</string>
 </resources>
