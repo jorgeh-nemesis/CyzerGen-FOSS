@@ -32,14 +32,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.theme.CyzerColors
-import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
+import dev.chrisbanes.haze.HazeState
 
 @Composable
 fun PasswordHistory(
     history: List<String>,
     onClear: () -> Unit,
     onCopy: (String) -> Unit,
-    neonGreen: Color
+    neonGreen: Color,
+    hazeState: HazeState
 ) {
     if (history.size <= 1) return
 
@@ -47,7 +49,7 @@ fun PasswordHistory(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+            .cyzerHazedGlass(hazeState, shape),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

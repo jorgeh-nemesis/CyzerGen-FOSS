@@ -52,14 +52,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.theme.CyzerColors
-import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
+import dev.chrisbanes.haze.HazeState
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GeneratorOptions(
     state: GeneratorUiState,
     onEvent: (GeneratorEvent) -> Unit,
-    neonGreen: Color
+    neonGreen: Color,
+    hazeState: HazeState
 ) {
     var advancedExpanded by remember { mutableStateOf(false) }
 
@@ -143,7 +145,7 @@ fun GeneratorOptions(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .cyzerGlass(optionsShape, CyzerColors.GlassCardFill),
+                .cyzerHazedGlass(hazeState, optionsShape),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             shape = optionsShape,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

@@ -3,11 +3,11 @@ package com.cyzer.cyzergen.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,17 +32,20 @@ import com.cyzer.cyzergen.ui.components.isBiometricCancellation
 import com.cyzer.cyzergen.ui.components.enrollBiometric
 import com.cyzer.cyzergen.ui.theme.CyzerGreen
 import com.cyzer.cyzergen.util.SecureClipboard
+import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 
 @Composable
 fun GeneratorScreen(
     preferencesManager: PreferencesManager,
+    snackbarHostState: SnackbarHostState,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    cardHazeState: HazeState,
     viewModel: GeneratorViewModel = viewModel()
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val activity: FragmentActivity? = LocalHostActivity.current
-    val snackbarHostState = remember { SnackbarHostState() }
     val historyClearedMessage = stringResource(R.string.history_cleared)
     val biometricEnabledMessage = stringResource(R.string.wizard_biometric_success)
     val biometricUnavailableMessage = stringResource(R.string.wizard_biometric_error)
@@ -70,20 +73,26 @@ fun GeneratorScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                // Cards scroll under the frosted top bar; the inset keeps the first card
+                // clear of it at rest.
+                .padding(top = contentPadding.calculateTopPadding())
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(bottom = contentPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             GeneratorOptions(
                 state = uiState,
                 onEvent = viewModel::onEvent,
-                neonGreen = neonGreen
+                neonGreen = neonGreen,
+                hazeState = cardHazeState
             )
 
             PasswordResultCard(
                 state = uiState,
                 onGenerate = { viewModel.onEvent(GeneratorEvent.Generate) },
-                onCopy = { copyToClipboard(uiState.generatedPassword) }
+                onCopy = { copyToClipboard(uiState.generatedPassword) },
+                hazeState = cardHazeState
             )
 
             PasswordHistory(
@@ -95,7 +104,8 @@ fun GeneratorScreen(
                     }
                 },
                 onCopy = { copyToClipboard(it) },
-                neonGreen = neonGreen
+                neonGreen = neonGreen,
+                hazeState = cardHazeState
             )
 
             SecuritySettingsCard(
@@ -148,11 +158,10 @@ fun GeneratorScreen(
                     }
                 },
                 preferencesManager = preferencesManager,
-                neonGreen = neonGreen
+                neonGreen = neonGreen,
+                hazeState = cardHazeState
             )
         }
-
-        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
 
         if (showSetupWizard) {
             PinSetupWizard(

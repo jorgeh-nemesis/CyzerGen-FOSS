@@ -33,19 +33,21 @@ import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.components.CopyButton
 import com.cyzer.cyzergen.ui.components.StrengthMeter
 import com.cyzer.cyzergen.ui.theme.CyzerColors
-import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
+import dev.chrisbanes.haze.HazeState
 
 @Composable
 fun PasswordResultCard(
     state: GeneratorUiState,
     onGenerate: () -> Unit,
-    onCopy: () -> Unit
+    onCopy: () -> Unit,
+    hazeState: HazeState
 ) {
     val shape = MaterialTheme.shapes.large
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+            .cyzerHazedGlass(hazeState, shape),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

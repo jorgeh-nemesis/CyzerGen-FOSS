@@ -36,7 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.data.PreferencesManager
 import com.cyzer.cyzergen.ui.theme.CyzerColors
-import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
+import dev.chrisbanes.haze.HazeState
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
 
@@ -47,7 +48,8 @@ fun SecuritySettingsCard(
     onToggleLock: (Boolean) -> Unit,
     onBiometricToggle: (Boolean) -> Unit,
     preferencesManager: PreferencesManager,
-    neonGreen: Color
+    neonGreen: Color,
+    hazeState: HazeState
 ) {
     val biometricEnabled by preferencesManager.isBiometricEnabled.collectAsState(initial = false)
 
@@ -55,7 +57,7 @@ fun SecuritySettingsCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .cyzerGlass(shape, CyzerColors.GlassCardFill),
+            .cyzerHazedGlass(hazeState, shape),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = shape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

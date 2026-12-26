@@ -20,7 +20,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 
 /**
  * True only where the full glass treatment can be rendered properly: Android 12+ has
@@ -121,6 +126,83 @@ fun Modifier.cyzerAmbientBackground(): Modifier =
             drawRect(topGlow)
             drawRect(bottomGlow)
         }
+    }
+
+/**
+ * Lock-screen backdrop: the obsidian canvas with two soft signal blooms placed behind
+ * the unlock card. Static gradients only; the blooms exist so the Haze blur on the
+ * card has a visible, Apple-like frosted edge to diffuse.
+ */
+fun Modifier.cyzerLockAmbientBackground(): Modifier =
+    drawWithCache {
+        val topGlow =
+            Brush.radialGradient(
+                colors = listOf(CyzerColors.AmbientGlow, Color.Transparent),
+                center = Offset(size.width * 0.12f, size.height * 0.02f),
+                radius = size.width * 1.05f,
+            )
+        val bottomGlow =
+            Brush.radialGradient(
+                colors = listOf(CyzerColors.AmbientGlowSoft, Color.Transparent),
+                center = Offset(size.width * 0.92f, size.height * 0.98f),
+                radius = size.width * 0.8f,
+            )
+        val leftBloom =
+            Brush.radialGradient(
+                colorStops = arrayOf(
+                    0f to CyzerColors.LockBloomPrimary,
+                    0.45f to CyzerColors.LockBloomPrimarySoft,
+                    1f to Color.Transparent,
+                ),
+                center = Offset(size.width * 0.16f, size.height * 0.32f),
+                radius = size.width * 0.62f,
+            )
+        val rightBloom =
+            Brush.radialGradient(
+                colorStops = arrayOf(
+                    0f to CyzerColors.LockBloomSecondary,
+                    0.5f to CyzerColors.LockBloomSecondarySoft,
+                    1f to Color.Transparent,
+                ),
+                center = Offset(size.width * 0.88f, size.height * 0.70f),
+                radius = size.width * 0.58f,
+            )
+        onDrawBehind {
+            drawRect(CyzerColors.Background)
+            drawRect(topGlow)
+            drawRect(bottomGlow)
+            drawRect(leftBloom)
+            drawRect(rightBloom)
+        }
+    }
+
+/**
+ * Hazed card: minimal Haze glass for inline cards sitting over the ambient backdrop.
+ * Blurs the soft blooms behind the card so it reads as frosted glass instead of flat
+ * plastic sheen. Falls back to the plain translucent glass on Android < 12.
+ */
+@Composable
+fun Modifier.cyzerHazedGlass(
+    hazeState: HazeState,
+    shape: Shape,
+    base: Color = CyzerColors.GlassCardFill,
+    blurRadius: Dp = 20.dp,
+    tintAlpha: Float = 0.35f
+): Modifier =
+    if (rememberGlassEnabled()) {
+        this
+            .clip(shape)
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = base,
+                    blurRadius = blurRadius,
+                    tint = HazeTint(CyzerColors.Background.copy(alpha = tintAlpha))
+                )
+            )
+            .cyzerGlass(shape, Color.Transparent)
+    } else {
+        this.cyzerGlass(shape, base)
     }
 
 /** Blur radius applied to the backdrop behind glass dialogs; mirrors the brand range. */

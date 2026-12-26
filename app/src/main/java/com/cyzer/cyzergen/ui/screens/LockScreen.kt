@@ -3,6 +3,7 @@ package com.cyzer.cyzergen.ui.screens
 import com.cyzer.cyzergen.ui.theme.InterFontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -29,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,6 +52,13 @@ import com.cyzer.cyzergen.ui.components.PinDots
 import com.cyzer.cyzergen.ui.components.PinEntry
 import com.cyzer.cyzergen.ui.theme.CyzerColors
 import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerLockAmbientBackground
+import com.cyzer.cyzergen.ui.theme.rememberGlassEnabled
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -70,24 +79,52 @@ fun LockScreen(
     val isLockedOut = lockoutRemaining > 0L
     val biometricEnabledPref by preferencesManager.isBiometricEnabled.collectAsState(initial = false)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .imePadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-      Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cyzerGlass(RoundedCornerShape(26.dp), CyzerColors.GlassCardFill)
-            .padding(horizontal = 22.dp, vertical = 26.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-      ) {
+    val glassEnabled = rememberGlassEnabled()
+    val lockHazeState = rememberHazeState()
+    val cardShape = RoundedCornerShape(26.dp)
+    val cardModifier = if (glassEnabled) {
+        Modifier
+            .clip(cardShape)
+            .hazeEffect(
+                state = lockHazeState,
+                style = HazeStyle(
+                    backgroundColor = CyzerColors.GlassSheetFillBlurred,
+                    blurRadius = 32.dp,
+                    tint = HazeTint(CyzerColors.Background.copy(alpha = 0.35f))
+                )
+            )
+            .cyzerGlass(cardShape, Color.Transparent)
+    } else {
+        Modifier.cyzerGlass(cardShape, CyzerColors.GlassCardFill)
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Backdrop captured by Haze: obsidian canvas + soft signal blooms behind the card.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (glassEnabled) Modifier.hazeSource(lockHazeState) else Modifier)
+                .cyzerLockAmbientBackground()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .imePadding()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+          Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(cardModifier)
+                .padding(horizontal = 22.dp, vertical = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+          ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -214,5 +251,6 @@ fun LockScreen(
             }
         }
       }
+        }
     }
 }

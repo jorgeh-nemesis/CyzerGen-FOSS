@@ -13,12 +13,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cyzer.cyzergen.R
 import com.cyzer.cyzergen.ui.theme.CyzerColors
-import com.cyzer.cyzergen.ui.theme.cyzerGlass
+import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
+import dev.chrisbanes.haze.HazeState
 
 data class NistItem(val title: String, val body: String)
 
 @Composable
-fun NistScreen() {
+fun NistScreen(
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    cardHazeState: HazeState
+) {
     val nistItems = listOf(
         NistItem(stringResource(R.string.nist_title_1), stringResource(R.string.nist_body_1)),
         NistItem(stringResource(R.string.nist_title_2), stringResource(R.string.nist_body_2)),
@@ -27,7 +31,12 @@ fun NistScreen() {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            top = contentPadding.calculateTopPadding() + 16.dp,
+            end = 16.dp,
+            bottom = contentPadding.calculateBottomPadding() + 16.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(nistItems) { item ->
@@ -35,7 +44,7 @@ fun NistScreen() {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .cyzerGlass(shape, CyzerColors.GlassCardFill),
+                    .cyzerHazedGlass(cardHazeState, shape),
                 colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                 shape = shape,
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
