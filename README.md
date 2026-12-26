@@ -107,8 +107,8 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 The latest signed APK is published on GitHub Releases:
 
-* [Cyzer Gen v1.3.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
-* Asset: `CyzerGen-v1.3.0.apk`
+* [Cyzer Gen v1.4.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
+* Asset: `CyzerGen-v1.4.0.apk`
 
 Cyzer Gen requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -125,7 +125,7 @@ Verify a download:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs CyzerGen-v1.3.0.apk
+apksigner verify --print-certs CyzerGen-v1.4.0.apk
 ```
 
 The certificate digest printed by `apksigner` must match the fingerprint above.

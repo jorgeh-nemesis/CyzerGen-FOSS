@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Fixed
 
 - The external **Generate for Cyzer Pass** screen no longer wraps “REGENERATE” mid-word: Use
