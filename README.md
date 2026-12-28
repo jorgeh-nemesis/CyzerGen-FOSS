@@ -105,10 +105,18 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 ## Download
 
-The latest signed APK is published on GitHub Releases:
+The latest signed APK is published on GitHub Releases in the Cyzer
+organization:
 
-* [Cyzer Gen v1.4.0](https://github.com/jorgeh-nemesis/CyzerGen-FOSS/releases/latest)
+* [CyzerCorp/CyzerGen-FOSS · latest release](https://github.com/CyzerCorp/CyzerGen-FOSS/releases/latest)
 * Asset: `CyzerGen-v1.4.0.apk`
+
+[`CyzerCorp/CyzerGen-FOSS`](https://github.com/CyzerCorp/CyzerGen-FOSS) is a
+read-only download mirror of
+[`jorgeh-nemesis/CyzerGen-FOSS`](https://github.com/jorgeh-nemesis/CyzerGen-FOSS).
+Branches, tags and releases are synced automatically by
+[`mirror.yml`](.github/workflows/mirror.yml); issues and pull requests are
+handled in the canonical repository. See [`docs/MIRROR.md`](docs/MIRROR.md).
 
 Cyzer Gen requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -135,7 +143,9 @@ The certificate digest printed by `apksigner` must match the fingerprint above.
 Developed and maintained by **Cyzer**.
 
 * Website: [cyzer.com.br](https://cyzer.com.br)
-* Source / Issues: [GitHub Repository](https://github.com/jorgeh-nemesis/CyzerGen-FOSS)
+* Source / Issues / Pull requests: [jorgeh-nemesis/CyzerGen-FOSS](https://github.com/jorgeh-nemesis/CyzerGen-FOSS)
+* Downloads: [CyzerCorp/CyzerGen-FOSS](https://github.com/CyzerCorp/CyzerGen-FOSS) (read-only mirror)
+* Mirror runbook: [`docs/MIRROR.md`](docs/MIRROR.md)
 
 ## License
 
