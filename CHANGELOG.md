@@ -4,7 +4,15 @@ All notable changes to Cyzer Gen are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.0] - 2027-01-01
+
+### Changed
+
+- Inline cards (result, generator options, presets, history, NIST and security settings) now use
+  quiet frosted Haze panels with a low-alpha obsidian fill, soft sheen and hairline border over
+  repositioned ambient blooms. Android 11 and older fall back to a flat dark surface.
+- Preset quick-selects are arranged in a 2×2 frosted panel with full-width chip cells; option
+  selectors share the same translucent glass controls.
 
 ## [1.4.0] - 2026-12-26
 

@@ -111,19 +111,34 @@ fun Modifier.cyzerAmbientBackground(): Modifier =
     drawWithCache {
         val topGlow =
             Brush.radialGradient(
-                colors = listOf(CyzerColors.AmbientGlow, Color.Transparent),
-                center = Offset(size.width * 0.12f, size.height * 0.02f),
-                radius = size.width * 1.05f,
+                colorStops = arrayOf(
+                    0f to CyzerColors.PanelBloomPrimary,
+                    0.45f to CyzerColors.PanelBloomPrimarySoft,
+                    1f to Color.Transparent,
+                ),
+                center = Offset(size.width * 0.14f, size.height * 0.10f),
+                radius = size.width * 0.82f,
+            )
+        val lowerGlow =
+            Brush.radialGradient(
+                colorStops = arrayOf(
+                    0f to CyzerColors.PanelBloomSecondary,
+                    0.5f to CyzerColors.PanelBloomSecondarySoft,
+                    1f to Color.Transparent,
+                ),
+                center = Offset(size.width * 0.88f, size.height * 0.82f),
+                radius = size.width * 0.85f,
             )
         val bottomGlow =
             Brush.radialGradient(
                 colors = listOf(CyzerColors.AmbientGlowSoft, Color.Transparent),
-                center = Offset(size.width * 0.92f, size.height * 0.98f),
-                radius = size.width * 0.8f,
+                center = Offset(size.width * 0.20f, size.height * 0.98f),
+                radius = size.width * 0.72f,
             )
         onDrawBehind {
             drawRect(CyzerColors.Background)
             drawRect(topGlow)
+            drawRect(lowerGlow)
             drawRect(bottomGlow)
         }
     }
@@ -177,17 +192,67 @@ fun Modifier.cyzerLockAmbientBackground(): Modifier =
     }
 
 /**
- * Hazed card: minimal Haze glass for inline cards sitting over the ambient backdrop.
- * Blurs the soft blooms behind the card so it reads as frosted glass instead of flat
- * plastic sheen. Falls back to the plain translucent glass on Android < 12.
+ * Quiet frosted overlay: only a faint top-to-bottom sheen, a soft hairline border and a
+ * short top-edge highlight. Used on top of a Haze blur so the card reads as glass
+ * without the loud white rim of [cyzerGlass].
+ */
+@Composable
+private fun Modifier.cyzerFrostedOutline(
+    shape: Shape,
+    borderWidth: Float = 1f,
+): Modifier =
+    if (!rememberGlassEnabled()) {
+        this.background(CyzerColors.GlassPanelFallback)
+    } else {
+        this.drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val border = borderWidth.dp.toPx()
+            val sheen =
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to CyzerColors.GlassPanelSheenTop,
+                        0.45f to CyzerColors.GlassPanelSheenMid,
+                        1f to CyzerColors.GlassPanelSheenBottom,
+                    ),
+                    startY = 0f,
+                    endY = size.height,
+                )
+            val line =
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to CyzerColors.GlassPanelBorderTop,
+                        0.5f to CyzerColors.GlassPanelBorderMid,
+                        1f to CyzerColors.GlassPanelBorderBottom,
+                    ),
+                    startY = 0f,
+                    endY = size.height,
+                )
+            val borderPath = Path().apply { addOutline(outline) }
+            onDrawBehind {
+                drawOutline(outline, sheen)
+                drawPath(borderPath, line, style = Stroke(width = border))
+                drawLine(
+                    color = CyzerColors.GlassPanelTopEdge,
+                    start = Offset(size.width * 0.18f, border),
+                    end = Offset(size.width * 0.82f, border),
+                    strokeWidth = border,
+                )
+            }
+        }
+    }
+
+/**
+ * Frosted panel: Haze blur over the ambient backdrop with a low-alpha dark fill and a
+ * quiet hairline edge. Used by the inline cards on the generator, history and NIST
+ * screens. Android < 12 falls back to a flat dark surface.
  */
 @Composable
 fun Modifier.cyzerHazedGlass(
     hazeState: HazeState,
     shape: Shape,
-    base: Color = CyzerColors.GlassCardFill,
-    blurRadius: Dp = 20.dp,
-    tintAlpha: Float = 0.35f
+    base: Color = CyzerColors.GlassPanelFill,
+    blurRadius: Dp = 24.dp,
+    tintAlpha: Float = 0.22f
 ): Modifier =
     if (rememberGlassEnabled()) {
         this
@@ -200,9 +265,9 @@ fun Modifier.cyzerHazedGlass(
                     tint = HazeTint(CyzerColors.Background.copy(alpha = tintAlpha))
                 )
             )
-            .cyzerGlass(shape, Color.Transparent)
+            .cyzerFrostedOutline(shape)
     } else {
-        this.cyzerGlass(shape, base)
+        this.clip(shape).cyzerFrostedOutline(shape)
     }
 
 /** Blur radius applied to the backdrop behind glass dialogs; mirrors the brand range. */

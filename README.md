@@ -109,7 +109,7 @@ The latest signed APK is published on GitHub Releases in the Cyzer
 organization:
 
 * [CyzerCorp/CyzerGen-FOSS · latest release](https://github.com/CyzerCorp/CyzerGen-FOSS/releases/latest)
-* Asset: `CyzerGen-v1.4.0.apk`
+* Asset: `CyzerGen-v1.5.0.apk`
 
 [`CyzerCorp/CyzerGen-FOSS`](https://github.com/CyzerCorp/CyzerGen-FOSS) is a
 read-only download mirror of
@@ -133,7 +133,7 @@ Verify a download:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs CyzerGen-v1.4.0.apk
+apksigner verify --print-certs CyzerGen-v1.5.0.apk
 ```
 
 The certificate digest printed by `apksigner` must match the fingerprint above.

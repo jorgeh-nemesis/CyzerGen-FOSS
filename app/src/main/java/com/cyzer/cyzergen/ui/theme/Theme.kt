@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 val CyzerGenShapes = Shapes(
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(28.dp)
+    large = RoundedCornerShape(20.dp)
 )
 
 private val DarkColorScheme = darkColorScheme(

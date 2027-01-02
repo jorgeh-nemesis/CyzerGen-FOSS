@@ -9,8 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,8 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -55,7 +51,6 @@ import com.cyzer.cyzergen.ui.theme.CyzerColors
 import com.cyzer.cyzergen.ui.theme.cyzerHazedGlass
 import dev.chrisbanes.haze.HazeState
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GeneratorOptions(
     state: GeneratorUiState,
@@ -66,44 +61,56 @@ fun GeneratorOptions(
     var advancedExpanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // Preset quick-select chips
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.lbl_presets),
-                color = CyzerColors.TextMuted,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = InterFontFamily
-            )
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        // Preset quick-select panel: frosted container so the presets read as part of
+        // the card system instead of floating loose over the background.
+        val presetShape = MaterialTheme.shapes.large
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .cyzerHazedGlass(hazeState, presetShape),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            shape = presetShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                listOf(
-                    Preset.NIST_STRONG to R.string.preset_nist_strong,
-                    Preset.MEMORABLE to R.string.preset_memorable,
-                    Preset.PIN_ONLY to R.string.preset_pin_only,
-                    Preset.URL_SAFE to R.string.preset_url_safe
-                ).forEach { (preset, labelRes) ->
-                    AssistChip(
-                        onClick = { onEvent(GeneratorEvent.ApplyPreset(preset)) },
-                        label = {
-                            Text(
-                                stringResource(labelRes),
-                                fontFamily = InterFontFamily,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        },
-                        colors = AssistChipDefaults.assistChipColors(
-                            containerColor = CyzerColors.SurfaceHighlight,
-                            labelColor = CyzerColors.TextPrimary
-                        ),
-                        border = AssistChipDefaults.assistChipBorder(
-                            enabled = true,
-                            borderColor = CyzerColors.Outline
-                        )
+                Text(
+                    stringResource(R.string.lbl_presets),
+                    color = CyzerColors.TextMuted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = InterFontFamily
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PresetChip(
+                        text = stringResource(R.string.preset_nist_strong),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(GeneratorEvent.ApplyPreset(Preset.NIST_STRONG)) }
+                    )
+                    PresetChip(
+                        text = stringResource(R.string.preset_memorable),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(GeneratorEvent.ApplyPreset(Preset.MEMORABLE)) }
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PresetChip(
+                        text = stringResource(R.string.preset_pin_only),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(GeneratorEvent.ApplyPreset(Preset.PIN_ONLY)) }
+                    )
+                    PresetChip(
+                        text = stringResource(R.string.preset_url_safe),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(GeneratorEvent.ApplyPreset(Preset.URL_SAFE)) }
                     )
                 }
             }
@@ -121,7 +128,12 @@ fun GeneratorOptions(
                         .weight(1f)
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(28.dp))
-                        .background(if (selected) CyzerColors.Accent else CyzerColors.SurfaceHighlight)
+                        .background(if (selected) CyzerColors.Accent else CyzerColors.GlassLayerFill)
+                        .border(
+                            1.dp,
+                            if (selected) Color.Transparent else CyzerColors.GlassLayerBorder,
+                            RoundedCornerShape(28.dp)
+                        )
                         .selectable(
                             selected = selected,
                             role = Role.Button,
@@ -346,6 +358,29 @@ private fun AdvancedSection(
             )
         }
         if (expanded) content()
+    }
+}
+
+@Composable
+private fun PresetChip(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier
+            .heightIn(min = 46.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(CyzerColors.GlassLayerFill)
+            .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = CyzerColors.TextPrimary,
+            fontFamily = InterFontFamily,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
     }
 }
 
